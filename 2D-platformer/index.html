@@ -79,7 +79,10 @@ function update() {
     else if (cursors.right.isDown) player.setVelocityX(200);
     else player.setVelocityX(0);
 
-    if (cursors.up.isDown && player.body.touching.down) player.setVelocityY(-350);
+    // Jump when Up is just pressed and the player is on the ground
+    if (Phaser.Input.Keyboard.JustDown(cursors.up) && (player.body.blocked.down || player.body.touching.down)) {
+        player.setVelocityY(-350);
+    }
 }
 
 function collectPowerUp(player, powerUp) {
