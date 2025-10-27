@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>2D Platformer</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.js"></script>
+    <style>
+        body { margin: 0; }
+        canvas { display: block; margin: 0 auto; }
+    </style>
+</head>
+<body>
+
+<script>
+const config = {
+    type: Phaser.AUTO,
+    width: 800,
+    height: 600,
+    physics: {
+        default: 'arcade',
+        arcade: { gravity: { y: 500 }, debug: false }
+    },
+    scene: {
+        preload: preload,
+        create: create,
+        update: update
+    }
+};
+
+let player, platforms, cursors, enemy, powerUp, goal;
+
+const game = new Phaser.Game(config);
+
+function preload() {
+    this.load.image('ground', 'https://i.imgur.com/3d5R7xH.png'); // placeholder platform
+    this.load.image('player', 'https://i.imgur.com/bY9FQ0X.png'); // placeholder player
+    this.load.image('enemy', 'https://i.imgur.com/8f7WbQE.png'); // placeholder enemy
+    this.load.image('powerUp', 'https://i.imgur.com/Z7Jt6Zn.png'); // placeholder power-up
+    this.load.image('goal', 'https://i.imgur.com/vOi8tNm.png'); // placeholder goal
+}
+
+function create() {
+    // Platforms
+    platforms = this.physics.add.staticGroup();
+    platforms.create(400, 580, 'ground').setScale(2).refreshBody();
+    platforms.create(600, 400, 'ground');
+    platforms.create(200, 300, 'ground');
+
+    // Player
+    player = this.physics.add.sprite(100, 450, 'player');
+    player.setCollideWorldBounds(true);
+    this.physics.add.collider(player, platforms);
+
+    // Enemy
+    enemy = this.physics.add.sprite(600, 350, 'enemy');
+    enemy.setVelocityX(100);
+    enemy.setCollideWorldBounds(true);
+    enemy.setBounce(1);
+    this.physics.add.collider(enemy, platforms);
+    this.physics.add.collider(player, enemy, hitEnemy, null, this);
+
+    // Power-up
+    powerUp = this.physics.add.sprite(200, 250, 'powerUp');
+    this.physics.add.collider(powerUp, platforms);
+    this.physics.add.overlap(player, powerUp, collectPowerUp, null, this);
+
+    // Goal
+    goal = this.physics.add.sprite(750, 520, 'goal');
+    this.physics.add.collider(goal, platforms);
+    this.physics.add.overlap(player, goal, reachGoal, null, this);
+
+    // Input
+    cursors = this.input.keyboard.createCursorKeys();
+}
+
+function update() {
+    // Player movement
+    if (cursors.left.isDown) player.setVelocityX(-200);
+    else if (cursors.right.isDown) player.setVelocityX(200);
+    else player.setVelocityX(0);
+
+    if (cursors.up.isDown && player.body.touching.down) player.setVelocityY(-350);
+}
+
+function collectPowerUp(player, powerUp) {
+    powerUp.disableBody(true, true);
+    alert("Power-up collected!");
+}
+
+function hitEnemy(player, enemy) {
+    this.physics.pause();
+    player.setTint(0xff0000);
+    alert("You got hit! Game Over.");
+}
+
+function reachGoal(player, goal) {
+    this.physics.pause();
+    alert("Level Complete!");
+}
+</script>
+
+</body>
+</html>
